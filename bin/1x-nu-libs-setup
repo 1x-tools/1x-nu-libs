@@ -1,0 +1,23 @@
+#!/bin/env nu
+const share = path self ../share
+let xdg_data_dir = $share
+let nu_lib_dir = $share | path join 1x/nu
+let bash_rc = $env.HOME | path join .bashrc.d/10-1x-nu-libs.sh
+if ($bash_rc | path exists) {
+    print -e $"'($bash_rc)' already exists"
+    exit 1
+}
+
+$'
+case ":$XDG_DATA_DIRS:" in
+  ::) export XDG_DATA_DIRS=($xdg_data_dir) ;;
+  *":($xdg_data_dir):"*) ;;
+  *) export XDG_DATA_DIRS=($xdg_data_dir):$XDG_DATA_DIRS ;;
+esac
+
+case ":$NU_LIB_DIRS:" in
+  ::) export NU_LIB_DIRS=($nu_lib_dir) ;;
+  *":($nu_lib_dir):"*) ;;
+  *) export NU_LIB_DIRS=($nu_lib_dir):$NU_LIB_DIRS ;;
+esac
+' | save -f $bash_rc
